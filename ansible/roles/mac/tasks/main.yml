@@ -43,7 +43,6 @@
     install_options: appdir=/Applications
   with_items:
     - 1password
-    - activitywatch
     - brave-browser
     - chatgpt
     - claude
