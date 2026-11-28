@@ -28,7 +28,6 @@
       ansible.builtin.set_fact:
         is_wsl: "{{ wsl_run_dir.stat.exists }}"
   roles:
-    - role: japanese
     - role: wsl
       when: is_wsl
     - role: dotfiles

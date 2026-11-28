@@ -1,3 +1,9 @@
+- name: Install Japanese language pack
+  become: true
+  ansible.builtin.apt:
+    name: language-pack-ja
+    update_cache: true
+
 - name: copy font conf
   become: true
   ansible.builtin.copy:
