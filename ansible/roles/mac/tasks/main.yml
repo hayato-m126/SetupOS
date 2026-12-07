@@ -15,7 +15,6 @@
     - git
     - git-lfs
     - htop
-    - ncdu
     - openssl
     - orbstack
     - tree
