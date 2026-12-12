@@ -1,3 +1,4 @@
+# cspell:words libqt printsupport
 - name: install peazip dependency
   become: true
   ansible.builtin.apt:
@@ -15,16 +16,32 @@
   ansible.builtin.apt:
     deb: /tmp/peazip.deb
 
-- name: create nemo actions directory
-  ansible.builtin.file:
-    path: ~/.local/share/nemo/actions
-    state: directory
+- name: install peazip context menu for nemo
+  vars:
+    nemo_python_extensions_dir: "{{ ansible_facts['env']['XDG_DATA_HOME'] | default('~/.local/share', true) }}/nemo-python/extensions"
+  block:
+    - name: install nemo python bindings
+      become: true
+      ansible.builtin.apt:
+        name: nemo-python
 
-- name: copy peazip nemo actions
-  ansible.builtin.copy:
-    src: "{{ item }}"
-    dest: ~/.local/share/nemo/actions/
-  loop:
-    - peazip-compress.nemo_action
-    - peazip-extract-here.nemo_action
-    - peazip-extract-smart-new-folder.nemo_action
+    - name: create nemo python extensions directory
+      ansible.builtin.file:
+        path: "{{ nemo_python_extensions_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: copy peazip nemo extension
+      ansible.builtin.copy:
+        src: peazip_menu.py
+        dest: "{{ nemo_python_extensions_dir }}/peazip_menu.py"
+        mode: "0644"
+
+    - name: remove previous peazip nemo actions
+      ansible.builtin.file:
+        path: ~/.local/share/nemo/actions/{{ item }}
+        state: absent
+      loop:
+        - peazip-compress.nemo_action
+        - peazip-extract-here.nemo_action
+        - peazip-extract-smart-new-folder.nemo_action
