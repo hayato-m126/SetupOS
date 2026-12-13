@@ -8,13 +8,13 @@
 
 - name: download peazip Qt deb
   ansible.builtin.get_url:
-    url: https://github.com/peazip/PeaZip/releases/download/11.4.0/peazip_11.4.0.LINUX.Qt6-1_amd64.deb
-    dest: /tmp/peazip.deb
+    url: https://github.com/peazip/PeaZip/releases/download/{{ peazip_version }}/peazip_{{ peazip_version }}.LINUX.Qt6-1_amd64.deb
+    dest: /tmp/peazip-{{ peazip_version }}.deb
 
 - name: install peazip Qt deb package
   become: true
   ansible.builtin.apt:
-    deb: /tmp/peazip.deb
+    deb: /tmp/peazip-{{ peazip_version }}.deb
 
 - name: install peazip context menu for nemo
   vars:
