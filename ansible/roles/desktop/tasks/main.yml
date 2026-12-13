@@ -47,7 +47,7 @@
     dest: /etc/apt/sources.list.d/grub-customizer.list
     content: |
       deb [signed-by=/usr/share/keyrings/grub-customizer-keyring.gpg] https://ppa.launchpadcontent.net/danielrichter2007/grub-customizer/ubuntu {{ ansible_facts['distribution_release'] }} main
-    mode: '0644'
+    mode: "0644"
   when:
     - prompt_aws != 'y'
     - ansible_facts['architecture'] == 'x86_64'
