@@ -36,12 +36,3 @@
         src: peazip_menu.py
         dest: "{{ nemo_python_extensions_dir }}/peazip_menu.py"
         mode: "0644"
-
-    - name: remove previous peazip nemo actions
-      ansible.builtin.file:
-        path: ~/.local/share/nemo/actions/{{ item }}
-        state: absent
-      loop:
-        - peazip-compress.nemo_action
-        - peazip-extract-here.nemo_action
-        - peazip-extract-smart-new-folder.nemo_action
