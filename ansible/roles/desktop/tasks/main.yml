@@ -43,10 +43,11 @@
 
 - name: add grub-customizer ppa
   become: true
-  ansible.builtin.apt_repository:
-    repo: deb [signed-by=/usr/share/keyrings/grub-customizer-keyring.gpg] https://ppa.launchpadcontent.net/danielrichter2007/grub-customizer/ubuntu {{ ansible_facts['distribution_release'] }} main
-    filename: grub-customizer
-    state: present
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/grub-customizer.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/grub-customizer-keyring.gpg] https://ppa.launchpadcontent.net/danielrichter2007/grub-customizer/ubuntu {{ ansible_facts['distribution_release'] }} main
+    mode: "0644"
   when:
     - prompt_aws != 'y'
     - ansible_facts['architecture'] == 'x86_64'
@@ -98,3 +99,4 @@
 
 - import_tasks: vscode.yml
 # - import_tasks: tracker.yml
+- import_tasks: archiver.yml

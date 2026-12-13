@@ -1,0 +1,38 @@
+# cspell:words libqt printsupport
+- name: install peazip dependency
+  become: true
+  ansible.builtin.apt:
+    name:
+      - libqt6printsupport6 # peazip Qt dependency
+    update_cache: true
+
+- name: download peazip Qt deb
+  ansible.builtin.get_url:
+    url: https://github.com/peazip/PeaZip/releases/download/{{ peazip_version }}/peazip_{{ peazip_version }}.LINUX.Qt6-1_amd64.deb
+    dest: /tmp/peazip-{{ peazip_version }}.deb
+
+- name: install peazip Qt deb package
+  become: true
+  ansible.builtin.apt:
+    deb: /tmp/peazip-{{ peazip_version }}.deb
+
+- name: install peazip context menu for nemo
+  vars:
+    nemo_python_extensions_dir: "{{ ansible_facts['env']['XDG_DATA_HOME'] | default('~/.local/share', true) }}/nemo-python/extensions"
+  block:
+    - name: install nemo python bindings
+      become: true
+      ansible.builtin.apt:
+        name: nemo-python
+
+    - name: create nemo python extensions directory
+      ansible.builtin.file:
+        path: "{{ nemo_python_extensions_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: copy peazip nemo extension
+      ansible.builtin.copy:
+        src: peazip_menu.py
+        dest: "{{ nemo_python_extensions_dir }}/peazip_menu.py"
+        mode: "0644"
