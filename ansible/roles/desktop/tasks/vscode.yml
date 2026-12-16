@@ -1,3 +1,5 @@
+# cspell:words debconf vtype
+
 - name: download vscode keyring
   become: true
   ansible.builtin.shell: |
@@ -5,12 +7,32 @@
   args:
     creates: /usr/share/keyrings/microsoft-vscode-keyring.gpg
 
+- name: disable automatic VS Code apt repository registration
+  become: true
+  ansible.builtin.debconf:
+    name: code
+    question: code/add-microsoft-repo
+    vtype: boolean
+    value: "false"
+
+- name: remove legacy VS Code apt entry
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/apt/sources.list.d/vscode.list
+    regexp: ^\s*deb\s+(?:\[[^]]*\]\s+)?https?://packages\.microsoft\.com/repos/(?:vscode|code)/?\s+stable\s+main\s*(?:#.*)?$
+    state: absent
+
 - name: add VS Code repo
   become: true
-  ansible.builtin.apt_repository:
-    repo: deb [arch={{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }} signed-by=/usr/share/keyrings/microsoft-vscode-keyring.gpg] https://packages.microsoft.com/repos/vscode stable main
-    filename: vscode
-    state: present
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  ansible.builtin.deb822_repository:
+    name: vscode
+    uris: https://packages.microsoft.com/repos/vscode
+    suites: stable
+    components: main
+    architectures: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
+    signed_by: /usr/share/keyrings/microsoft-vscode-keyring.gpg
 
 - name: install vscode dependencies
   become: true
@@ -24,3 +46,4 @@
   ansible.builtin.apt:
     name: code
     state: present
+    update_cache: true
