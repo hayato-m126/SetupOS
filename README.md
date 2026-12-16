@@ -47,14 +47,8 @@ sudo apt install usb-creator-gtk
 
 Copy `github_rsa` beforehand.
 
+The Ubuntu desktop setup requires `ansible-core` 2.15 or later for deb822 APT repositories.
+
 ```shell
 ./setup.sh
 ```
-
-## known issue for 26.04
-
-### ansible
-
-apt_repository is not working.
-
-<https://askubuntu.com/questions/1566955/how-to-adapt-apt-repository-in-ansible-in-ubuntu-26-04>

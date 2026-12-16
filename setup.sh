@@ -33,4 +33,4 @@ if ! (command -v ansible-playbook >/dev/null 2>&1); then
     ansible-galaxy collection install community.general
 fi
 
-ansible-playbook $PLAYBOOK --ask-become-pass
+ansible-playbook -i ansible/inventory.yml "$PLAYBOOK" --ask-become-pass

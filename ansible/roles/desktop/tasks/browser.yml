@@ -1,25 +1,53 @@
+# cspell:words distupgrade
+
 - name: download chrome keyring
   become: true
   ansible.builtin.shell: |
     curl -fsSL https://dl-ssl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome-keyring.gpg
   args:
     creates: /usr/share/keyrings/google-chrome-keyring.gpg
-  when: prompt_aws != 'y' and ansible_architecture != 'aarch64'
+  when: prompt_aws != 'y' and ansible_facts['architecture'] != 'aarch64'
+
+- name: disable automatic chrome apt repository registration
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/default/google-chrome
+    regexp: ^{{ item }}=
+    line: '{{ item }}="false"'
+    create: true
+    mode: "0644"
+  loop:
+    - repo_add_once
+    - repo_reenable_on_distupgrade
+  when: prompt_aws != 'y' and ansible_facts['architecture'] != 'aarch64'
+
+- name: remove legacy chrome apt entry
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/apt/sources.list.d/google-chrome.list
+    regexp: ^\s*deb\s+(?:\[[^]]*\]\s+)?https?://dl\.google\.com/linux/chrome/deb/?\s+stable\s+main\s*(?:#.*)?$
+    state: absent
+  when: prompt_aws != 'y' and ansible_facts['architecture'] != 'aarch64'
 
 - name: add chrome apt repository
   become: true
-  ansible.builtin.apt_repository:
-    repo: deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome-keyring.gpg] http://dl.google.com/linux/chrome/deb/ stable main
-    filename: google-chrome
-    state: present
-  when: prompt_aws != 'y' and ansible_architecture != 'aarch64'
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  ansible.builtin.deb822_repository:
+    name: google-chrome
+    uris: http://dl.google.com/linux/chrome/deb/
+    suites: stable
+    components: main
+    architectures: amd64
+    signed_by: /usr/share/keyrings/google-chrome-keyring.gpg
+  when: prompt_aws != 'y' and ansible_facts['architecture'] != 'aarch64'
 
 - name: install google-chrome
   become: true
   ansible.builtin.apt:
     name: google-chrome-stable
     update_cache: true
-  when: prompt_aws != 'y' and ansible_architecture != 'aarch64'
+  when: prompt_aws != 'y' and ansible_facts['architecture'] != 'aarch64'
 
 - name: download microsoft edge keyring
   become: true
@@ -27,22 +55,48 @@
     curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-edge-keyring.gpg
   args:
     creates: /usr/share/keyrings/microsoft-edge-keyring.gpg
-  when: ansible_architecture != 'aarch64'
+  when: ansible_facts['architecture'] != 'aarch64'
+
+- name: disable automatic microsoft edge apt repository registration
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/default/microsoft-edge
+    regexp: ^{{ item }}=
+    line: '{{ item }}="false"'
+    create: true
+    mode: "0644"
+  loop:
+    - repo_add_once
+    - repo_reenable_on_distupgrade
+  when: ansible_facts['architecture'] != 'aarch64'
+
+- name: remove legacy microsoft edge apt entry
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/apt/sources.list.d/microsoft-edge.list
+    regexp: ^\s*deb\s+(?:\[[^]]*\]\s+)?https?://packages\.microsoft\.com/repos/edge/?\s+stable\s+main\s*(?:#.*)?$
+    state: absent
+  when: ansible_facts['architecture'] != 'aarch64'
 
 - name: add microsoft edge apt repository
   become: true
-  ansible.builtin.apt_repository:
-    repo: deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-edge-keyring.gpg] https://packages.microsoft.com/repos/edge stable main
-    filename: microsoft-edge
-    state: present
-  when: ansible_architecture != 'aarch64'
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  ansible.builtin.deb822_repository:
+    name: microsoft-edge
+    uris: https://packages.microsoft.com/repos/edge
+    suites: stable
+    components: main
+    architectures: amd64
+    signed_by: /usr/share/keyrings/microsoft-edge-keyring.gpg
+  when: ansible_facts['architecture'] != 'aarch64'
 
 - name: install microsoft edge
   become: true
   ansible.builtin.apt:
     name: microsoft-edge-stable
     update_cache: true
-  when: ansible_architecture != 'aarch64'
+  when: ansible_facts['architecture'] != 'aarch64'
 
 - name: download brave keyring
   become: true
@@ -52,12 +106,24 @@
     mode: "0644"
   when: prompt_aws != 'y'
 
+- name: remove legacy brave apt entry
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/apt/sources.list.d/brave-browser-release.list
+    regexp: ^\s*deb\s+(?:\[[^]]*\]\s+)?https?://brave-browser-apt-release\.s3\.brave\.com/?\s+stable\s+main\s*(?:#.*)?$
+    state: absent
+  when: prompt_aws != 'y'
+
 - name: add brave apt repository
   become: true
-  ansible.builtin.apt_repository:
-    repo: deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main
-    filename: brave-browser-release
-    state: present
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  ansible.builtin.deb822_repository:
+    name: brave-browser-release
+    uris: https://brave-browser-apt-release.s3.brave.com/
+    suites: stable
+    components: main
+    signed_by: /usr/share/keyrings/brave-browser-archive-keyring.gpg
   when: prompt_aws != 'y'
 
 - name: install brave-browser
