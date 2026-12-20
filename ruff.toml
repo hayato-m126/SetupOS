@@ -1,0 +1,13 @@
+# cspell:ignore confusables
+extend = ".ruff-base.toml"
+
+[lint]
+# Keep full-width parentheses in Japanese menu labels.
+allowed-confusables = ["（", "）"]
+
+[lint.per-file-ignores]
+"ansible/roles/desktop/files/peazip_menu.py" = [
+  "ANN001", "ANN201", "ANN205", # Keep the existing signatures in the Nemo menu provider.
+  "E402", # Select the GI versions before importing the bindings.
+  "PTH113", "PTH118", "PTH120", # Keep the string paths used with the GI bindings.
+]
