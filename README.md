@@ -51,6 +51,18 @@ Copy `github_rsa` beforehand.
 ./setup.sh
 ```
 
+## Development lint
+
+Install the shared home configuration using `install.sh` from the dotfiles repository. [dotfiles](https://github.com/hayato-m126/dotfiles)
+
+With `pre-commit` installed, run these commands from the SetupOS checkout once per clone or worktree.
+
+```shell
+~/.local/bin/setup-lint
+pre-commit install
+pre-commit run --all-files
+```
+
 ## known issue for 26.04
 
 ### ansible
