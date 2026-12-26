@@ -23,11 +23,24 @@ jobs:
         with:
           repository: hayato-m126/dotfiles
           path: dotfiles-tmp
+          sparse-checkout: |
+            /HOME/.editorconfig
+            /HOME/.config/cspell/
+            /HOME/.config/markdownlint/
+            /HOME/.config/pre-commit/
+            /HOME/.config/ruff/
+            /HOME/.config/yamllint/
+            /HOME/.local/bin/setup-lint
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
 
-      - name: Setup cspell dictionaries from dotfiles
+      - name: Setup lint configuration from dotfiles
         run: |
-          mkdir -p ~/.config
-          ln -snfv ${{ github.workspace }}/dotfiles-tmp/HOME/.config/cspell ~/.config/cspell
+          dotfiles_home="$GITHUB_WORKSPACE/dotfiles-tmp/HOME"
+          bash "$dotfiles_home/.local/bin/setup-lint" "$dotfiles_home"
+          config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+          mkdir -p "$config_home"
+          ln -sfnT "$dotfiles_home/.config/cspell" "$config_home/cspell"
 
       - name: Run pre-commit
         uses: pre-commit/action@v3.0.1

@@ -4,18 +4,61 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Nemo", "3.0")
-from gi.repository import Gio, GLib, GObject, Gtk, Nemo
+from gi.repository import Gio
+from gi.repository import GLib
+from gi.repository import GObject
+from gi.repository import Gtk
+from gi.repository import Nemo
 
 # cspell:words cpio tzst zipx zpaq newfolder zipi openasarchive PEAUTILS
 
 # Match compound and split archives by their final suffix, regardless of case.
 ARCHIVE_SUFFIXES = (
-    ".001", ".7z", ".ace", ".alz", ".apk", ".ar", ".arc", ".arj",
-    ".br", ".bz", ".bz2", ".cab", ".cpio", ".deb", ".dmg", ".ear",
-    ".gz", ".iso", ".jar", ".lha", ".lzh", ".lz", ".lz4", ".lzma",
-    ".lzo", ".pea", ".r00", ".rar", ".rpm", ".tar", ".tbz", ".tbz2",
-    ".tgz", ".txz", ".tzst", ".war", ".wim", ".xar", ".xz", ".z",
-    ".z01", ".zip", ".zipx", ".zpaq", ".zst",
+    ".001",
+    ".7z",
+    ".ace",
+    ".alz",
+    ".apk",
+    ".ar",
+    ".arc",
+    ".arj",
+    ".br",
+    ".bz",
+    ".bz2",
+    ".cab",
+    ".cpio",
+    ".deb",
+    ".dmg",
+    ".ear",
+    ".gz",
+    ".iso",
+    ".jar",
+    ".lha",
+    ".lzh",
+    ".lz",
+    ".lz4",
+    ".lzma",
+    ".lzo",
+    ".pea",
+    ".r00",
+    ".rar",
+    ".rpm",
+    ".tar",
+    ".tbz",
+    ".tbz2",
+    ".tgz",
+    ".txz",
+    ".tzst",
+    ".war",
+    ".wim",
+    ".xar",
+    ".xz",
+    ".z",
+    ".z01",
+    ".zip",
+    ".zipx",
+    ".zpaq",
+    ".zst",
 )
 
 ARCHIVE_ACTIONS = (
@@ -65,17 +108,26 @@ class PeaZipMenuProvider(GObject.GObject, Nemo.MenuProvider):
 
         if len(files) == 1:
             folder = os.path.dirname(paths[0]) if single_file else paths[0]
-            submenu.append_item(self.menu_item(
-                window, "browse", "PeaZip で場所を開く", [peazip, "-ext2open", folder],
-            ))
+            submenu.append_item(
+                self.menu_item(
+                    window,
+                    "browse",
+                    "PeaZip で場所を開く",
+                    [peazip, "-ext2open", folder],
+                )
+            )
 
         # The Pea file tools executable is installed alongside PeaZip.
         pea = os.path.join(os.path.dirname(os.path.realpath(peazip)), "pea")
         if os.path.isfile(pea) and os.access(pea, os.X_OK):
-            submenu.append_item(self.menu_item(
-                window, "tools", "CRC・ハッシュ・ファイルツール…",
-                [pea, "PEAUTILS", "12", *paths],
-            ))
+            submenu.append_item(
+                self.menu_item(
+                    window,
+                    "tools",
+                    "CRC・ハッシュ・ファイルツール…",
+                    [pea, "PEAUTILS", "12", *paths],
+                )
+            )
 
         item = Nemo.MenuItem(name="PeaZip::menu", label="PeaZip", icon="peazip")
         item.set_submenu(submenu)
@@ -90,10 +142,15 @@ class PeaZipMenuProvider(GObject.GObject, Nemo.MenuProvider):
         if not path:
             return ()
 
-        return (self.menu_item(
-            window, "browse-current", "PeaZip でこのフォルダーを開く",
-            [peazip, "-ext2open", path], icon="peazip",
-        ),)
+        return (
+            self.menu_item(
+                window,
+                "browse-current",
+                "PeaZip でこのフォルダーを開く",
+                [peazip, "-ext2open", path],
+                icon="peazip",
+            ),
+        )
 
     @staticmethod
     def menu_item(window, name, label, argv, icon=None):

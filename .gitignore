@@ -1,0 +1,6 @@
+# Links created by setup-lint
+/.editorconfig
+/.markdownlint.yaml
+/.pre-commit-config.yaml
+/.ruff-base.toml
+/.yamllint.yaml

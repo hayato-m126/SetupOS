@@ -52,3 +52,23 @@ The Ubuntu desktop setup requires `ansible-core` 2.15 or later for deb822 APT re
 ```shell
 ./setup.sh
 ```
+
+## Development lint
+
+Install the shared home configuration using `install.sh` from the dotfiles repository. [dotfiles](https://github.com/hayato-m126/dotfiles)
+
+With `pre-commit` installed, run these commands from the SetupOS checkout once per clone or worktree.
+
+```shell
+~/.local/bin/setup-lint
+pre-commit install
+pre-commit run --all-files
+```
+
+## known issue for 26.04
+
+### ansible
+
+apt_repository is not working.
+
+<https://askubuntu.com/questions/1566955/how-to-adapt-apt-repository-in-ansible-in-ubuntu-26-04>
