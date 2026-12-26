@@ -35,7 +35,7 @@
   become: true
   ansible.builtin.copy:
     dest: /etc/apt/sources.list.d/download_docker_com_linux_ubuntu.list
-    content: "deb [arch={{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_facts['distribution_release'] }} stable\n"
+    content: "deb [arch={{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_facts['distribution_release'] }} stable\n"
     mode: "0644"
 
 - name: install docker
