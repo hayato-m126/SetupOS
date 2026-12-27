@@ -1,0 +1,20 @@
+- name: Flatpak install
+  become: true
+  ansible.builtin.apt:
+    name:
+      - flatpak
+      - gnome-software-plugin-flatpak
+    update_cache: true
+
+- name: Add Flathub remote
+  become: true
+  community.general.flatpak_remote:
+    name: flathub
+    state: present
+    flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
+
+- name: install gear lever
+  become: true
+  community.general.flatpak:
+    name: it.mijorus.gearlever
+    state: present

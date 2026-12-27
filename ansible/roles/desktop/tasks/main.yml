@@ -7,12 +7,12 @@
     name:
       - dconf-editor
       - gedit
+      - gnome-shell-extension-manager
       - gparted
       - hardinfo
       - libfuse2 # https://syohex.hatenablog.com/entry/2022/05/02/230822
       - meld
       - python3-debian
-      - zstd
     update_cache: true
 
 - name: install desktop tools (non-AWS) using apt
@@ -85,11 +85,7 @@
     replace: " dns wins"
   when: prompt_aws != 'y'
 
-- name: install gear lever
-  become: true
-  community.general.flatpak:
-    name: it.mijorus.gearlever
-    state: present
+- import_tasks: flatpak.yml
 
 - import_tasks: browser.yml
 
