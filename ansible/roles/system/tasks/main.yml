@@ -11,9 +11,9 @@
       - htop
       - net-tools
       - tree
-      - gnome-shell-extension-manager
       - gawk
       - make
+      - zstd
     update_cache: true
 
 - name: install ble.sh
@@ -25,18 +25,3 @@
     rm -rf "$tmpdir"
   args:
     creates: "{{ ansible_facts['env']['HOME'] }}/.local/share/blesh/ble.sh"
-
-- name: install system tools (non-AWS) using apt
-  become: true
-  ansible.builtin.apt:
-    name:
-      - flatpak
-      - gnome-software-plugin-flatpak
-    update_cache: true
-
-- name: Add Flathub remote
-  become: true
-  community.general.flatpak_remote:
-    name: flathub
-    state: present
-    flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
