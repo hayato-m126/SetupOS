@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -eo pipefail
+
 # export .env
 set -o allexport
 # shellcheck disable=SC1091
@@ -28,9 +30,12 @@ if ! (command -v uv >/dev/null 2>&1); then
     curl -LsSf https://astral.sh/uv/install.sh | sh
     export PATH="$HOME/.local/bin:$PATH"
 fi
-if ! (command -v ansible-playbook >/dev/null 2>&1); then
-    uv tool install ansible-core
-    ansible-galaxy collection install community.general
+
+if ! command -v ansible-playbook >/dev/null 2>&1 ||
+    ! ansible-galaxy collection list community.general --format json | grep -F '"community.general"' >/dev/null; then
+    # The ansible package bundles community.general, so setup works even when Galaxy is down.
+    uv tool install ansible-core --with ansible
+    PATH="$(uv tool dir --bin):$PATH"
 fi
 
 ansible-playbook -i ansible/inventory.yml "$PLAYBOOK" --ask-become-pass
